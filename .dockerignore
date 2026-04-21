@@ -1,0 +1,16 @@
+.git
+.gitignore
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+outputs/
+build/
+dist/
+*.pyc
+*.pyo
+*.pyd
+*.so
+*.pt

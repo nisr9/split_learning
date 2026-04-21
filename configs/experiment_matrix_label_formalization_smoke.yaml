@@ -1,0 +1,135 @@
+project_name: split-learning-threat-indexed-evaluation-label-formalization-smoke
+version: "0.9.0-step9"
+
+datasets:
+  - dataset_id: cifar10
+    family: image
+    task_type: multiclass
+    num_classes: 10
+    primary_split: train/val/test
+    notes: Minimal image dataset entry for selector-family smoke validation.
+
+models:
+  - model_id: plainnet20_split
+    family: plainnet
+    cut_ids: [cut1, cut2, cut3, cut4, cut5, cut6, cut7, cut8]
+    notes: Dense-cut image backbone for selector-family smoke validation.
+
+selectors:
+  - selector_id: label_whitened_trace_z_final
+    family: label_whitened_trace
+    secret: label
+    channel: z
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_whitened_logdet_z_final
+    family: label_whitened_logdet
+    secret: label
+    channel: z
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_pairwise_avg_z_final
+    family: label_pairwise_avg
+    secret: label
+    channel: z
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_hardest_pair_z_final
+    family: label_hardest_pair
+    secret: label
+    channel: z
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_whitened_trace_g_final
+    family: label_whitened_trace
+    secret: label
+    channel: g
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_whitened_logdet_g_final
+    family: label_whitened_logdet
+    secret: label
+    channel: g
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_pairwise_avg_g_final
+    family: label_pairwise_avg
+    secret: label
+    channel: g
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_hardest_pair_g_final
+    family: label_hardest_pair
+    secret: label
+    channel: g
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_whitened_trace_zg_final
+    family: label_whitened_trace
+    secret: label
+    channel: zg
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_whitened_logdet_zg_final
+    family: label_whitened_logdet
+    secret: label
+    channel: zg
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_pairwise_avg_zg_final
+    family: label_pairwise_avg
+    secret: label
+    channel: zg
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_hardest_pair_zg_final
+    family: label_hardest_pair
+    secret: label
+    channel: zg
+    training_view: final
+    notes: Smoke selector.
+  - selector_id: label_scatter_zg_final
+    family: label_scatter
+    secret: label
+    channel: zg
+    training_view: final
+    notes: Deprecated alias smoke selector.
+
+attacks:
+  - attack_id: linear_label_z
+    family: linear_label
+    secret: label
+    channels: [z]
+    threat_tier: tier0_transcript_only
+    requires_auxiliary_data: false
+    auxiliary_fraction: 0.0
+    distribution_mismatch: none
+    simulator_mismatch: none
+    adapter_variant: local_probe
+    notes: Minimal attack entry for manifest validation.
+
+tracks:
+  - track_id: label_formalization_smoke
+    track: plain_sl
+    datasets: [cifar10]
+    models: [plainnet20_split]
+    selectors:
+      [
+        label_whitened_trace_z_final,
+        label_whitened_logdet_z_final,
+        label_pairwise_avg_z_final,
+        label_hardest_pair_z_final,
+        label_whitened_trace_g_final,
+        label_whitened_logdet_g_final,
+        label_pairwise_avg_g_final,
+        label_hardest_pair_g_final,
+        label_whitened_trace_zg_final,
+        label_whitened_logdet_zg_final,
+        label_pairwise_avg_zg_final,
+        label_hardest_pair_zg_final,
+        label_scatter_zg_final,
+      ]
+    attacks: [linear_label_z]
+    checkpoints: [80]
+    seeds: [0]
+    notes: Dedicated smoke track for the new label selector families.

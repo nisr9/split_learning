@@ -1,0 +1,327 @@
+project_name: split-learning-threat-indexed-evaluation
+version: "0.9.0-step9"
+
+datasets:
+  - dataset_id: cifar10
+    family: image
+    task_type: multiclass
+    num_classes: 10
+    primary_split: train/val/test
+    notes: Primary anchor dataset across all tracks.
+  - dataset_id: cifar100
+    family: image
+    task_type: multiclass
+    num_classes: 100
+    primary_split: train/val/test
+    notes: Harder multiclass image benchmark.
+  - dataset_id: tiny_imagenet
+    family: image
+    task_type: multiclass
+    num_classes: 200
+    primary_split: train/val/test
+    notes: Strong-passive-attack benchmark.
+  - dataset_id: breast_cancer
+    family: tabular
+    task_type: binary
+    num_classes: 2
+    primary_split: train/val/test
+    notes: Binary appendix benchmark for label-AUC-style analysis.
+
+models:
+  - model_id: resnet20_split
+    family: resnet
+    cut_ids: [cut1, cut2, cut3, cut4, cut5, cut6, cut7, cut8]
+    notes: Main image backbone for the revised evaluation with dense cut coverage.
+  - model_id: plainnet20_split
+    family: plainnet
+    cut_ids: [cut1, cut2, cut3, cut4, cut5, cut6, cut7, cut8]
+    notes: Architecture-diverse image backbone with dense cut coverage.
+  - model_id: mlp6_split
+    family: mlp
+    cut_ids: [cut1, cut2, cut3, cut4, cut5, cut6]
+    notes: Deeper tabular baseline used only in the appendix track.
+
+selectors:
+  - selector_id: fwd_trace_input_final
+    family: fwd_fisher_trace
+    secret: input
+    channel: z
+    training_view: final
+    notes: Forward-only selector for reconstruction.
+  - selector_id: tr_trace_input_final
+    family: transcript_fisher_trace
+    secret: input
+    channel: zg
+    training_view: final
+    notes: Transcript-aware trace selector.
+  - selector_id: tr_logdet_input_final
+    family: transcript_fisher_logdet
+    secret: input
+    channel: zg
+    training_view: final
+    notes: Spectrum-aware transcript selector.
+  - selector_id: label_whitened_trace_z_final
+    family: label_whitened_trace
+    secret: label
+    channel: z
+    training_view: final
+    notes: Reduced-space whitened-trace label selector on the forward transcript.
+  - selector_id: label_whitened_logdet_z_final
+    family: label_whitened_logdet
+    secret: label
+    channel: z
+    training_view: final
+    notes: Reduced-space whitened log-det label selector on the forward transcript.
+  - selector_id: label_pairwise_avg_z_final
+    family: label_pairwise_avg
+    secret: label
+    channel: z
+    training_view: final
+    notes: Average pairwise Mahalanobis label selector on the forward transcript.
+  - selector_id: label_hardest_pair_z_final
+    family: label_hardest_pair
+    secret: label
+    channel: z
+    training_view: final
+    notes: Hardest-pair Mahalanobis label selector on the forward transcript.
+  - selector_id: label_whitened_trace_g_final
+    family: label_whitened_trace
+    secret: label
+    channel: g
+    training_view: final
+    notes: Reduced-space whitened-trace label selector on the gradient transcript.
+  - selector_id: label_whitened_logdet_g_final
+    family: label_whitened_logdet
+    secret: label
+    channel: g
+    training_view: final
+    notes: Reduced-space whitened log-det label selector on the gradient transcript.
+  - selector_id: label_pairwise_avg_g_final
+    family: label_pairwise_avg
+    secret: label
+    channel: g
+    training_view: final
+    notes: Average pairwise Mahalanobis label selector on the gradient transcript.
+  - selector_id: label_hardest_pair_g_final
+    family: label_hardest_pair
+    secret: label
+    channel: g
+    training_view: final
+    notes: Hardest-pair Mahalanobis label selector on the gradient transcript.
+  - selector_id: label_whitened_trace_zg_final
+    family: label_whitened_trace
+    secret: label
+    channel: zg
+    training_view: final
+    notes: Reduced-space whitened-trace label selector on the combined transcript.
+  - selector_id: label_whitened_logdet_zg_final
+    family: label_whitened_logdet
+    secret: label
+    channel: zg
+    training_view: final
+    notes: Reduced-space whitened log-det label selector on the combined transcript.
+  - selector_id: label_pairwise_avg_zg_final
+    family: label_pairwise_avg
+    secret: label
+    channel: zg
+    training_view: final
+    notes: Average pairwise Mahalanobis label selector on the combined transcript.
+  - selector_id: label_hardest_pair_zg_final
+    family: label_hardest_pair
+    secret: label
+    channel: zg
+    training_view: final
+    notes: Hardest-pair Mahalanobis label selector on the combined transcript.
+  - selector_id: tr_label_scatter_final
+    family: label_scatter
+    secret: label
+    channel: zg
+    training_view: final
+    notes: Deprecated alias entry for the whitened-trace label selector.
+  - selector_id: tr_label_scatter_worstcase
+    family: label_scatter
+    secret: label
+    channel: zg
+    training_view: worst_case_over_training
+    notes: Deprecated alias entry for the whitened-trace label selector over training.
+
+attacks:
+  - attack_id: linear_recon_z
+    family: linear_recon
+    secret: input
+    channels: [z]
+    threat_tier: tier0_transcript_only
+    requires_auxiliary_data: false
+    auxiliary_fraction: 0.0
+    distribution_mismatch: none
+    simulator_mismatch: none
+    adapter_variant: local_probe
+    notes: Transcript-only linear reconstruction probe.
+  - attack_id: mlp_recon_zg
+    family: mlp_recon
+    secret: input
+    channels: [zg]
+    threat_tier: tier0_transcript_only
+    requires_auxiliary_data: false
+    auxiliary_fraction: 0.0
+    distribution_mismatch: none
+    simulator_mismatch: none
+    adapter_variant: local_probe
+    notes: Transcript-only nonlinear reconstruction probe.
+  - attack_id: linear_label_z
+    family: linear_label
+    secret: label
+    channels: [z]
+    threat_tier: tier0_transcript_only
+    requires_auxiliary_data: false
+    auxiliary_fraction: 0.0
+    distribution_mismatch: none
+    simulator_mismatch: none
+    adapter_variant: local_probe
+    notes: Transcript-only linear label probe.
+  - attack_id: mlp_label_zg
+    family: mlp_label
+    secret: label
+    channels: [zg]
+    threat_tier: tier0_transcript_only
+    requires_auxiliary_data: false
+    auxiliary_fraction: 0.0
+    distribution_mismatch: none
+    simulator_mismatch: none
+    adapter_variant: local_probe
+    notes: Transcript-only nonlinear label probe.
+  - attack_id: similarity_label_g_zg
+    family: similarity_label
+    secret: label
+    channels: [g, zg]
+    threat_tier: tier1_minimal_side_info
+    requires_auxiliary_data: false
+    auxiliary_fraction: 0.0
+    distribution_mismatch: none
+    simulator_mismatch: none
+    adapter_variant: local_similarity
+    notes: Stronger label inference attack in plain SL.
+  - attack_id: fora_recon
+    family: fora
+    secret: input
+    channels: [z]
+    threat_tier: tier2_auxiliary_data
+    requires_auxiliary_data: true
+    auxiliary_fraction: 0.50
+    distribution_mismatch: matched
+    simulator_mismatch: same_architecture
+    adapter_variant: local_surrogate_fora
+    notes: Auxiliary-data passive reconstruction baseline.
+  - attack_id: sdar_recon
+    family: sdar
+    secret: input
+    channels: [z]
+    threat_tier: tier3_strong_auxiliary
+    requires_auxiliary_data: true
+    auxiliary_fraction: 0.50
+    distribution_mismatch: feature_shift
+    simulator_mismatch: different_architecture
+    adapter_variant: local_surrogate_sdar
+    notes: Strong passive feature inference benchmark.
+  - attack_id: gramssat_label
+    family: gramssat
+    secret: label
+    channels: [g, zg]
+    threat_tier: tier3_strong_auxiliary
+    requires_auxiliary_data: true
+    auxiliary_fraction: 0.40
+    distribution_mismatch: matched
+    simulator_mismatch: different_architecture
+    support_labels_per_class: 2
+    adapter_variant: local_surrogate_gramssat
+    notes: Strong auxiliary-data label inference benchmark.
+
+tracks:
+  - track_id: plain_sl_image_main
+    track: plain_sl
+    datasets: [cifar10, cifar100]
+    models: [resnet20_split, plainnet20_split]
+    selectors:
+      [
+        fwd_trace_input_final,
+        tr_trace_input_final,
+        tr_logdet_input_final,
+        label_whitened_trace_z_final,
+        label_whitened_logdet_z_final,
+        label_pairwise_avg_z_final,
+        label_hardest_pair_z_final,
+        label_whitened_trace_g_final,
+        label_whitened_logdet_g_final,
+        label_pairwise_avg_g_final,
+        label_hardest_pair_g_final,
+        label_whitened_trace_zg_final,
+        label_whitened_logdet_zg_final,
+        label_pairwise_avg_zg_final,
+        label_hardest_pair_zg_final,
+      ]
+    attacks: [linear_recon_z, mlp_recon_zg, linear_label_z, mlp_label_zg, similarity_label_g_zg]
+    checkpoints: [5, 20, 40, 80, 120]
+    seeds: [0, 1, 2]
+    notes: Main plain-SL transcript evaluation with the updated label-selector family.
+  - track_id: auxiliary_image_main
+    track: auxiliary_attacks
+    datasets: [cifar10, cifar100, tiny_imagenet]
+    models: [resnet20_split, plainnet20_split]
+    selectors:
+      [
+        fwd_trace_input_final,
+        tr_trace_input_final,
+        tr_logdet_input_final,
+        label_whitened_trace_z_final,
+        label_whitened_logdet_z_final,
+        label_pairwise_avg_z_final,
+        label_hardest_pair_z_final,
+        label_whitened_trace_g_final,
+        label_whitened_logdet_g_final,
+        label_pairwise_avg_g_final,
+        label_hardest_pair_g_final,
+        label_whitened_trace_zg_final,
+        label_whitened_logdet_zg_final,
+        label_pairwise_avg_zg_final,
+        label_hardest_pair_zg_final,
+      ]
+    attacks: [fora_recon, sdar_recon, gramssat_label]
+    checkpoints: [20, 80, 120]
+    seeds: [0, 1, 2]
+    notes: Strong passive attacker evaluation with the updated label-selector family.
+  - track_id: tabular_appendix
+    track: plain_sl
+    datasets: [breast_cancer]
+    models: [mlp6_split]
+    selectors:
+      [
+        fwd_trace_input_final,
+        tr_trace_input_final,
+        tr_logdet_input_final,
+        label_whitened_trace_z_final,
+        label_whitened_logdet_z_final,
+        label_pairwise_avg_z_final,
+        label_hardest_pair_z_final,
+        label_whitened_trace_g_final,
+        label_whitened_logdet_g_final,
+        label_pairwise_avg_g_final,
+        label_hardest_pair_g_final,
+        label_whitened_trace_zg_final,
+        label_whitened_logdet_zg_final,
+        label_pairwise_avg_zg_final,
+        label_hardest_pair_zg_final,
+      ]
+    attacks: [linear_recon_z, mlp_recon_zg, linear_label_z, mlp_label_zg, similarity_label_g_zg]
+    checkpoints: [5, 20, 40, 80]
+    seeds: [0, 1, 2]
+    notes: Binary appendix benchmark with the updated label-selector family.
+
+
+stress_sweep_defaults:
+  base_track_id: auxiliary_image_main
+  sweep_track_id: auxiliary_image_stress
+  auxiliary_fractions: [0.10, 0.30, 0.50]
+  distribution_mismatches: [matched, feature_shift, class_drop_last]
+  simulator_mismatches: [same_architecture, different_architecture]
+  support_labels_per_class: [1, 2, 4]
+  simulator_width_multipliers: [0.5, 1.0]
